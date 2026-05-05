@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cortex Code Lab — LEAP Denmark</title>
+    <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.6;
+        color: #1a1a2e;
+        background: #f8f9fa;
+    }
+    .nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 240px;
+        height: 100vh;
+        background: #1a1a2e;
+        padding: 20px 0;
+        overflow-y: auto;
+        z-index: 100;
+    }
+    .nav-logo {
+        color: #29B5E8;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 0 16px 16px;
+        border-bottom: 1px solid #2a2a4e;
+        margin-bottom: 12px;
+    }
+    .nav a {
+        display: block;
+        color: #a0a0c0;
+        text-decoration: none;
+        padding: 8px 16px;
+        font-size: 13px;
+        transition: all 0.2s;
+    }
+    .nav a:hover { color: #fff; background: #2a2a4e; }
+    .nav a.active { color: #29B5E8; background: #2a2a4e; border-left: 3px solid #29B5E8; }
+    .container {
+        margin-left: 240px;
+        max-width: 860px;
+        padding: 40px 48px;
+    }
+    h1 { font-size: 28px; margin: 24px 0 16px; color: #1a1a2e; border-bottom: 2px solid #29B5E8; padding-bottom: 8px; }
+    h2 { font-size: 22px; margin: 28px 0 12px; color: #1a1a2e; }
+    h3 { font-size: 18px; margin: 20px 0 8px; color: #333; }
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 8px 24px; }
+    li { margin: 4px 0; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+    th, td { border: 1px solid #ddd; padding: 10px 14px; text-align: left; font-size: 14px; }
+    th { background: #1a1a2e; color: #fff; }
+    tr:nth-child(even) { background: #f0f4f8; }
+    code { background: #e8edf2; padding: 2px 6px; border-radius: 3px; font-size: 13px; }
+    pre {
+        background: #1a1a2e;
+        color: #e0e0e0;
+        padding: 16px 20px;
+        border-radius: 6px;
+        overflow-x: auto;
+        margin: 12px 0;
+        position: relative;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+    .copy-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: #29B5E8;
+        color: #fff;
+        border: none;
+        padding: 4px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+    }
+    .copy-btn:hover { background: #1a9fd4; }
+    blockquote {
+        border-left: 4px solid #29B5E8;
+        padding: 8px 16px;
+        margin: 12px 0;
+        background: #f0f7fc;
+        color: #333;
+    }
+    strong { font-weight: 600; }
+    a { color: #29B5E8; }
+    a:hover { color: #1a9fd4; }
+    @media (max-width: 900px) {
+        .nav { width: 100%; height: auto; position: relative; }
+        .container { margin-left: 0; padding: 20px; }
+    }
+</style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-logo">Cortex Code Lab<br>LEAP Denmark</div>
+        <a href="README.html">Lab Guide</a>
+        <a href="exercise-1-getting-started.html" class="active">Ex 1: Getting Started</a>
+        <a href="exercise-2-semantic-views.html">Ex 2: Semantic Views</a>
+        <a href="exercise-3-cortex-agents.html">Ex 3: Cortex Agents</a>
+        <a href="exercise-4-dynamic-tables-streamlit.html">Ex 4: DT & Streamlit</a>
+        <a href="../presenter-guide.html">Presenter Guide</a>
+    </nav>
+    <div class="container">
+<h1 id="exercise-1-getting-started">Exercise 1: Getting Started</h1>
+<h2 id="overview">Overview</h2>
+<p>In this exercise, you will set up your environment, load context about our fictional customer <strong>NordKredit Bank</strong> — a mid-sized Danish bank headquartered in Copenhagen — and use Cortex Code to generate a fully populated demo database with realistic Danish financial services data.</p>
+<p>By the end of this exercise you will have:</p>
+<ul>
+<li>A working Cortex Code environment connected to Snowflake</li>
+<li>A <code>NORDKREDIT_DEMO</code> database with three schemas (<code>RAW</code>, <code>ANALYTICS</code>, <code>GOVERNANCE</code>)</li>
+<li>Realistic Danish banking data across six tables</li>
+<li>Experience asking natural-language business questions against live data</li>
+</ul>
+<p><strong>Estimated effort:</strong> 4 tasks, approx. 15–20 minutes</p>
+<hr />
+<h2 id="task-1-upload-orient">Task 1: Upload &amp; Orient</h2>
+<h3 id="what-were-doing">What we're doing</h3>
+<p>Before we can use Cortex Code, we need to get the lab materials into Snowsight and verify the environment is ready.</p>
+<h3 id="instructions">Instructions</h3>
+<ol>
+<li>Log in to your Snowflake account at your designated URL.</li>
+<li>In the left sidebar, click <strong>Projects</strong> → <strong>Worksheets &amp; Workspaces</strong>.</li>
+<li>Click the <strong>＋</strong> button and select <strong>Upload to Workspace</strong>. Upload the entire <code>cortex-code-enablement-leap-DK</code> lab directory (the folder containing <code>assets/</code>, <code>exercises/</code>, etc.).</li>
+<li>Once the upload completes, open the <strong>Cortex Code</strong> panel from the left sidebar (the Cortex Code icon).</li>
+<li>In the Cortex Code chat, type a simple message to verify the environment is working:</li>
+</ol>
+<pre><code>What Snowflake role and warehouse am I currently using?
+</code></pre>
+<h3 id="expected-outcome">Expected outcome</h3>
+<p>Cortex Code responds with your current role (e.g., <code>SYSADMIN</code> or your lab role) and the active warehouse. This confirms the connection is live and you are ready to proceed.</p>
+<hr />
+<h2 id="task-2-read-the-customer-context">Task 2: Read the Customer Context</h2>
+<h3 id="what-were-doing_1">What we're doing</h3>
+<p>Every good engagement starts with understanding the customer. We have prepared a customer brief and discovery notes for NordKredit Bank. We will ask Cortex Code to read and summarize these documents so we have shared context for the rest of the lab.</p>
+<h3 id="instructions_1">Instructions</h3>
+<p>Copy and paste the following prompt into Cortex Code:</p>
+<pre><code>Read the files assets/customer-brief.md and assets/discovery-notes.md. Summarize the key pain points and what NordKredit Bank needs from their data platform modernization.
+</code></pre>
+<h3 id="expected-outcome_1">Expected outcome</h3>
+<p>Cortex Code reads both files and returns a concise summary covering NordKredit Bank's main challenges, which typically include:</p>
+<ul>
+<li>Legacy data warehouse struggling with increasing regulatory demands (DORA, MiFID II, AML/CFT)</li>
+<li>Slow and manual compliance reporting processes</li>
+<li>Siloed data across retail banking, lending, and risk departments</li>
+<li>Need for better data governance and lineage tracking</li>
+<li>Desire to modernize their analytics stack while maintaining strict Danish financial regulations</li>
+</ul>
+<p>Review the summary and confirm it aligns with the brief. This context will guide the rest of the exercises.</p>
+<hr />
+<h2 id="task-3-generate-the-demo-database">Task 3: Generate the Demo Database</h2>
+<h3 id="what-were-doing_2">What we're doing</h3>
+<p>Now we will use Cortex Code to generate a complete demo database for NordKredit Bank. This is one of the most powerful capabilities of Cortex Code — generating realistic, domain-specific data from a natural-language description. The data will be localized to Denmark with Danish names, addresses, currency (DKK), and financial products typical of a Danish bank.</p>
+<h3 id="instructions_2">Instructions</h3>
+<p>Copy and paste the following prompt into Cortex Code:</p>
+<pre><code>Based on the customer brief for NordKredit Bank, create a demo database called NORDKREDIT_DEMO with three schemas: RAW, ANALYTICS, and GOVERNANCE.
+
+In the RAW schema, create and populate these tables with realistic Danish banking data:
+- CUSTOMERS (500 rows): Danish names, CPR-nummer format (DDMMYY-XXXX), addresses in Copenhagen/Aarhus/Odense/Aalborg, segments (Retail/Premium/Private Banking), account open dates
+- ACCOUNTS (800 rows): savings, checking, mortgage, investment accounts linked to customers, balances in DKK
+- TRANSACTIONS (5000 rows): deposits, withdrawals, transfers, bill payments, card purchases with Danish merchant names, amounts in DKK, dates spanning last 12 months
+- LOANS (300 rows): mortgage, personal, business loans with NPL status, interest rates, outstanding balances in DKK
+- AML_ALERTS (50 rows): suspicious activity alerts with risk scores, alert types (structuring, unusual pattern, high-value), resolution status
+- REGULATORY_REPORTS (20 rows): quarterly compliance reports with status (submitted/pending/overdue), report types (DORA, MiFID II, AML/CFT)
+
+Include some intentional data quality issues: 5% null values in customer emails, some duplicate transactions, a few loans with negative balances.
+</code></pre>
+<h3 id="expected-outcome_2">Expected outcome</h3>
+<p>Cortex Code generates and executes a series of SQL statements that:</p>
+<ol>
+<li>Create the <code>NORDKREDIT_DEMO</code> database</li>
+<li>Create the <code>RAW</code>, <code>ANALYTICS</code>, and <code>GOVERNANCE</code> schemas</li>
+<li>Create all six tables with appropriate column types</li>
+<li>Insert the specified number of rows with realistic Danish data</li>
+</ol>
+<p>You should see Danish names (e.g., Lars Jensen, Mette Andersen), addresses in major Danish cities, amounts in DKK, and Danish merchant names (e.g., Netto, Føtex, Matas). The data will also include intentional quality issues that we will investigate in later exercises.</p>
+<blockquote>
+<p><strong>Note:</strong> The generation may take a minute or two depending on table sizes. If Cortex Code splits the work across multiple steps, let it complete all of them before moving on.</p>
+</blockquote>
+<p>After generation completes, you can verify the data by asking:</p>
+<pre><code>Show me a row count for each table in the NORDKREDIT_DEMO.RAW schema.
+</code></pre>
+<p>You should see counts approximately matching the targets (500 customers, 800 accounts, 5000 transactions, 300 loans, 50 AML alerts, 20 regulatory reports).</p>
+<hr />
+<h2 id="task-4-explore-with-business-questions">Task 4: Explore with Business Questions</h2>
+<h3 id="what-were-doing_3">What we're doing</h3>
+<p>With the database populated, we will now ask business questions in natural language to explore the data — just as a consultant or banker would during a real engagement. This demonstrates how Cortex Code translates business questions into SQL and returns actionable results.</p>
+<h3 id="instructions_3">Instructions</h3>
+<p><strong>Question 1 — Customer Segments &amp; Deposits</strong></p>
+<p>Copy and paste the following prompt:</p>
+<pre><code>How many customers does NordKredit Bank have in each segment? What is the total deposit balance across all accounts?
+</code></pre>
+<p>You should see a breakdown by segment (Retail, Premium, Private Banking) with customer counts, plus an aggregate deposit balance in DKK.</p>
+<p><strong>Question 2 — Top Customers by Transaction Volume</strong></p>
+<p>Copy and paste the following prompt:</p>
+<pre><code>Show me the top 10 customers by total transaction volume in the last 6 months. Include their segment and city.
+</code></pre>
+<p>You should see a ranked table of the top 10 customers with their names, segments, cities, and total transaction amounts in DKK.</p>
+<h3 id="expected-outcome_3">Expected outcome</h3>
+<p>Both queries return formatted results. Take a moment to review the data:</p>
+<ul>
+<li>Do the segment distributions look realistic for a Danish bank?</li>
+<li>Are the transaction volumes reasonable for the customer segments?</li>
+<li>Do the city distributions reflect major Danish population centres?</li>
+</ul>
+<p>This kind of quick, conversational exploration is what makes Cortex Code valuable in customer-facing situations — you can go from raw data to business insights in seconds without writing any SQL yourself.</p>
+<hr />
+<h2 id="summary">Summary</h2>
+<p>In this exercise you:</p>
+<ul>
+<li><strong>Set up</strong> your Snowsight workspace and verified Cortex Code connectivity</li>
+<li><strong>Loaded context</strong> about NordKredit Bank from the customer brief and discovery notes</li>
+<li><strong>Generated</strong> a complete <code>NORDKREDIT_DEMO</code> database with six tables of realistic Danish banking data</li>
+<li><strong>Explored</strong> the data using natural-language business questions</li>
+</ul>
+<p>You are now ready for <strong>Exercise 2</strong>, where we will dive into data profiling and quality analysis.</p>
+    </div>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('pre').forEach(function(block) {
+            var btn = document.createElement('button');
+            btn.className = 'copy-btn';
+            btn.textContent = 'Copy';
+            btn.addEventListener('click', function() {
+                var code = block.querySelector('code') || block;
+                navigator.clipboard.writeText(code.textContent).then(function() {
+                    btn.textContent = 'Copied!';
+                    setTimeout(function() { btn.textContent = 'Copy'; }, 2000);
+                });
+            });
+            block.style.position = 'relative';
+            block.appendChild(btn);
+        });
+    });
+</script>
+</body>
+</html>

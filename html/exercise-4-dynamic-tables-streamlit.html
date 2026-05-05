@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cortex Code Lab — LEAP Denmark</title>
+    <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.6;
+        color: #1a1a2e;
+        background: #f8f9fa;
+    }
+    .nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 240px;
+        height: 100vh;
+        background: #1a1a2e;
+        padding: 20px 0;
+        overflow-y: auto;
+        z-index: 100;
+    }
+    .nav-logo {
+        color: #29B5E8;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 0 16px 16px;
+        border-bottom: 1px solid #2a2a4e;
+        margin-bottom: 12px;
+    }
+    .nav a {
+        display: block;
+        color: #a0a0c0;
+        text-decoration: none;
+        padding: 8px 16px;
+        font-size: 13px;
+        transition: all 0.2s;
+    }
+    .nav a:hover { color: #fff; background: #2a2a4e; }
+    .nav a.active { color: #29B5E8; background: #2a2a4e; border-left: 3px solid #29B5E8; }
+    .container {
+        margin-left: 240px;
+        max-width: 860px;
+        padding: 40px 48px;
+    }
+    h1 { font-size: 28px; margin: 24px 0 16px; color: #1a1a2e; border-bottom: 2px solid #29B5E8; padding-bottom: 8px; }
+    h2 { font-size: 22px; margin: 28px 0 12px; color: #1a1a2e; }
+    h3 { font-size: 18px; margin: 20px 0 8px; color: #333; }
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 8px 24px; }
+    li { margin: 4px 0; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+    th, td { border: 1px solid #ddd; padding: 10px 14px; text-align: left; font-size: 14px; }
+    th { background: #1a1a2e; color: #fff; }
+    tr:nth-child(even) { background: #f0f4f8; }
+    code { background: #e8edf2; padding: 2px 6px; border-radius: 3px; font-size: 13px; }
+    pre {
+        background: #1a1a2e;
+        color: #e0e0e0;
+        padding: 16px 20px;
+        border-radius: 6px;
+        overflow-x: auto;
+        margin: 12px 0;
+        position: relative;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+    .copy-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: #29B5E8;
+        color: #fff;
+        border: none;
+        padding: 4px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+    }
+    .copy-btn:hover { background: #1a9fd4; }
+    blockquote {
+        border-left: 4px solid #29B5E8;
+        padding: 8px 16px;
+        margin: 12px 0;
+        background: #f0f7fc;
+        color: #333;
+    }
+    strong { font-weight: 600; }
+    a { color: #29B5E8; }
+    a:hover { color: #1a9fd4; }
+    @media (max-width: 900px) {
+        .nav { width: 100%; height: auto; position: relative; }
+        .container { margin-left: 0; padding: 20px; }
+    }
+</style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-logo">Cortex Code Lab<br>LEAP Denmark</div>
+        <a href="README.html">Lab Guide</a>
+        <a href="exercise-1-getting-started.html">Ex 1: Getting Started</a>
+        <a href="exercise-2-semantic-views.html">Ex 2: Semantic Views</a>
+        <a href="exercise-3-cortex-agents.html">Ex 3: Cortex Agents</a>
+        <a href="exercise-4-dynamic-tables-streamlit.html" class="active">Ex 4: DT & Streamlit</a>
+        <a href="../presenter-guide.html">Presenter Guide</a>
+    </nav>
+    <div class="container">
+<h1 id="exercise-4-real-time-pipelines-dashboards">Exercise 4: Real-Time Pipelines &amp; Dashboards</h1>
+<p><strong>Dynamic Tables + Streamlit in Snowflake</strong></p>
+<blockquote>
+<p><strong>Scenario:</strong> NordKredit Bank's VP of Digital Banking is frustrated — branch managers rely on Excel reports that are <strong>2 weeks stale</strong>. Manual ETL jobs run overnight and break frequently. In this exercise, you'll replace that entire workflow with declarative pipelines and a live dashboard, built entirely through Cortex Code prompts.</p>
+</blockquote>
+<hr />
+<h2 id="pipeline-architecture">Pipeline Architecture</h2>
+<p>Before we start, here's what we're building:</p>
+<pre><code>RAW.CUSTOMERS ──────→ DT_STG_CUSTOMERS ──┐
+RAW.TRANSACTIONS ───→ DT_STG_TRANSACTIONS ──┼──→ DT_CUSTOMER_360
+RAW.ACCOUNTS ───────→ DT_STG_ACCOUNTS ──┘   ├──→ DT_BRANCH_PERFORMANCE
+RAW.LOANS ──────────────────────────────────┼──→ DT_RISK_DASHBOARD
+RAW.AML_ALERTS ─────────────────────────────┘
+</code></pre>
+<ul>
+<li><strong>Staging layer</strong> cleans and normalizes raw data</li>
+<li><strong>Mart layer</strong> joins staging tables into business-ready views</li>
+<li><strong>Streamlit dashboard</strong> reads from mart tables in real time</li>
+<li><strong>No scheduler. No ETL code. No cron jobs.</strong> Snowflake handles it all.</li>
+</ul>
+<hr />
+<h2 id="task-1-create-staging-dynamic-tables">Task 1: Create Staging Dynamic Tables</h2>
+<h3 id="what-are-dynamic-tables">What Are Dynamic Tables?</h3>
+<p>Dynamic Tables are Snowflake's declarative approach to data pipelines. Instead of writing ETL code, scheduling jobs, and managing dependencies, you simply write a <code>SELECT</code> statement describing what the table should look like. Snowflake automatically:</p>
+<ul>
+<li>Detects changes in source data</li>
+<li>Refreshes the table within your specified <code>TARGET_LAG</code></li>
+<li>Manages the full dependency graph (DAG) between tables</li>
+</ul>
+<p>Think of it as <strong>"views that materialize themselves."</strong></p>
+<h3 id="prompt-copy-and-paste-into-cortex-code">Prompt — Copy and Paste into Cortex Code</h3>
+<pre><code>Create Dynamic Tables in NORDKREDIT_DEMO.ANALYTICS for a real-time banking analytics pipeline. Start with staging tables:
+
+1. DT_STG_CUSTOMERS: Clean and normalize data from NORDKREDIT_DEMO.RAW.CUSTOMERS
+   - Trim names, standardize segments, parse dates
+   - TARGET_LAG = '10 minutes'
+
+2. DT_STG_TRANSACTIONS: Clean transaction data from NORDKREDIT_DEMO.RAW.TRANSACTIONS
+   - Standardize transaction types, validate amounts, cast dates
+   - TARGET_LAG = '10 minutes'
+
+3. DT_STG_ACCOUNTS: Normalize account data from NORDKREDIT_DEMO.RAW.ACCOUNTS
+   - Standardize account types, clean balances
+   - TARGET_LAG = '10 minutes'
+
+Use warehouse COMPUTE_WH for all Dynamic Tables.
+</code></pre>
+<h3 id="what-to-look-for">What to Look For</h3>
+<ul>
+<li>Cortex Code generates <code>CREATE OR REPLACE DYNAMIC TABLE</code> statements</li>
+<li>Each table has a <code>TARGET_LAG</code> — this is the maximum staleness allowed</li>
+<li>The SQL inside is a plain <code>SELECT</code> — no merge logic, no incremental handling</li>
+<li>Snowflake determines automatically whether to do full or incremental refresh</li>
+</ul>
+<hr />
+<h2 id="task-2-create-mart-dynamic-tables">Task 2: Create Mart Dynamic Tables</h2>
+<h3 id="how-the-dag-forms-automatically">How the DAG Forms Automatically</h3>
+<p>When a Dynamic Table references another Dynamic Table in its <code>SELECT</code>, Snowflake automatically builds a dependency graph. The mart tables below reference the staging tables from Task 1 — Snowflake knows to refresh staging first, then marts. You never wire this up manually.</p>
+<h3 id="prompt-copy-and-paste-into-cortex-code_1">Prompt — Copy and Paste into Cortex Code</h3>
+<pre><code>Now create mart-level Dynamic Tables that join the staging tables for business analytics:
+
+1. DT_CUSTOMER_360: Complete customer view
+   - Join customers with their accounts and transaction summaries
+   - Include: customer_id, name, segment, city, total_balance, transaction_count, avg_transaction_amount, last_transaction_date
+   - TARGET_LAG = '5 minutes'
+
+2. DT_BRANCH_PERFORMANCE: Branch/city-level KPIs
+   - Aggregate by city: total_customers, total_deposits, total_withdrawals, net_flow, avg_balance, active_customer_count
+   - TARGET_LAG = '5 minutes'
+
+3. DT_RISK_DASHBOARD: Real-time risk metrics
+   - Join with loans and AML alerts
+   - Include: NPL ratio, total exposure, alert count by status, high-risk customer count
+   - TARGET_LAG = '5 minutes'
+
+All in NORDKREDIT_DEMO.ANALYTICS using COMPUTE_WH.
+</code></pre>
+<h3 id="what-to-look-for_1">What to Look For</h3>
+<ul>
+<li>Mart tables reference <code>DT_STG_*</code> tables, not the raw tables</li>
+<li><code>TARGET_LAG = '5 minutes'</code> is tighter than staging — mart data is never more than 5 minutes behind staging</li>
+<li>The <code>DT_RISK_DASHBOARD</code> joins across multiple staging tables plus raw loan/AML data</li>
+<li>Snowflake manages the entire refresh order automatically</li>
+</ul>
+<hr />
+<h2 id="task-3-build-a-streamlit-dashboard">Task 3: Build a Streamlit Dashboard</h2>
+<h3 id="streamlit-in-snowflake">Streamlit in Snowflake</h3>
+<p>Streamlit in Snowflake lets you build interactive Python dashboards that run <strong>inside Snowflake</strong> — no external servers, no data movement, no separate infrastructure. Branch managers get a live dashboard they can access through Snowsight, with filters, charts, and tables that query the Dynamic Tables directly.</p>
+<h3 id="prompt-copy-and-paste-into-cortex-code_2">Prompt — Copy and Paste into Cortex Code</h3>
+<pre><code>Create a Streamlit dashboard in Snowflake for NordKredit Bank branch managers. Use data from the Dynamic Tables in NORDKREDIT_DEMO.ANALYTICS.
+
+Requirements:
+- Title: &quot;NordKredit Bank — Branch Performance Dashboard&quot;
+- KPI cards at the top: Total Customers, Total Deposits (DKK), Net Cash Flow (DKK), Active Accounts
+- Sidebar filters: City (Copenhagen, Aarhus, Odense, Aalborg, All), Customer Segment, Date Range
+- Chart 1: Bar chart showing total deposits by city
+- Chart 2: Line chart showing transaction volume trends over time (monthly)
+- Chart 3: Pie chart showing customer distribution by segment
+- Table: Top 20 customers by lifetime value (from DT_CUSTOMER_360)
+- Format all monetary values in DKK with thousand separators (e.g., kr 1,234,567)
+- Use Snowflake brand colors (#29B5E8 blue, #1a1a2e dark)
+- Add a &quot;Last Refreshed&quot; timestamp showing when Dynamic Tables last updated
+</code></pre>
+<h3 id="what-to-look-for_2">What to Look For</h3>
+<ul>
+<li>Cortex Code generates a complete Streamlit app with <code>import streamlit as st</code></li>
+<li>Queries use <code>session.sql()</code> to read from <code>DT_BRANCH_PERFORMANCE</code> and <code>DT_CUSTOMER_360</code></li>
+<li>Sidebar filters dynamically adjust the queries</li>
+<li>The "Last Refreshed" timestamp queries Dynamic Table metadata via <code>INFORMATION_SCHEMA</code></li>
+<li>All monetary values display in DKK format</li>
+</ul>
+<h3 id="deploying-the-dashboard">Deploying the Dashboard</h3>
+<p>Cortex Code will use the <code>$developing-with-streamlit</code> skill to create and deploy the app directly in Snowflake. Once deployed, the dashboard is accessible through Snowsight — no additional setup required.</p>
+<hr />
+<h2 id="task-4-live-demo-insert-new-data">Task 4: Live Demo — Insert New Data</h2>
+<h3 id="proving-the-pipeline-works">Proving the Pipeline Works</h3>
+<p>This is the moment that sells the solution. You'll insert new transactions into the raw table and watch the entire pipeline — staging, mart, and dashboard — update automatically within minutes.</p>
+<h3 id="prompt-copy-and-paste-into-cortex-code_3">Prompt — Copy and Paste into Cortex Code</h3>
+<pre><code>Let's demonstrate the real-time pipeline. Insert 10 new transactions into NORDKREDIT_DEMO.RAW.TRANSACTIONS with today's date — a mix of large deposits and withdrawals in Copenhagen and Aarhus.
+
+Then show me the refresh history for the Dynamic Tables to confirm they're picking up the new data. After the refresh completes, query DT_BRANCH_PERFORMANCE to show the updated numbers.
+</code></pre>
+<h3 id="what-to-look-for_3">What to Look For</h3>
+<ul>
+<li>New rows appear in <code>RAW.TRANSACTIONS</code></li>
+<li><code>INFORMATION_SCHEMA.DYNAMIC_TABLE_REFRESH_HISTORY</code> shows refresh events triggered by the new data</li>
+<li><code>DT_BRANCH_PERFORMANCE</code> reflects updated deposit/withdrawal totals for Copenhagen and Aarhus</li>
+<li>Refreshing the Streamlit dashboard shows the new numbers — no manual intervention</li>
+</ul>
+<h3 id="try-this">Try This</h3>
+<p>After confirming the pipeline refreshed, go back to the Streamlit dashboard in Snowsight. Filter by Copenhagen or Aarhus. The new transactions should already be reflected in the KPI cards and charts.</p>
+<hr />
+<h2 id="what-you-built">What You Built</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Before</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Data Pipeline</strong></td>
+<td>Manual ETL jobs run overnight, break frequently, require on-call engineers to fix</td>
+<td>Declarative Dynamic Tables refresh automatically within minutes — no ETL code to maintain</td>
+</tr>
+<tr>
+<td><strong>Branch Reporting</strong></td>
+<td>Branch managers use Excel reports that are <strong>2 weeks stale</strong></td>
+<td>Interactive Streamlit dashboard shows <strong>real-time data</strong> with filters, charts, and drill-downs</td>
+</tr>
+<tr>
+<td><strong>Maintenance</strong></td>
+<td>ETL scripts, cron jobs, orchestration tools, error handling, retry logic</td>
+<td>A <code>SELECT</code> statement and a <code>TARGET_LAG</code> — Snowflake handles the rest</td>
+</tr>
+<tr>
+<td><strong>Time to Insight</strong></td>
+<td>Days to weeks</td>
+<td>Minutes</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="key-concepts-to-remember">Key Concepts to Remember</h2>
+<ul>
+<li><strong>Dynamic Tables</strong> replace ETL pipelines with declarative SQL. Write what you want, not how to get it.</li>
+<li><strong>TARGET_LAG</strong> controls freshness — tighter lag means more frequent refreshes (and more compute).</li>
+<li><strong>Automatic DAG</strong> — Snowflake detects dependencies between Dynamic Tables and refreshes them in the correct order.</li>
+<li><strong>Streamlit in Snowflake</strong> — Python dashboards that run inside Snowflake, querying data without moving it.</li>
+<li><strong>Together</strong>, Dynamic Tables + Streamlit turn a stale-Excel-report problem into a live, self-maintaining analytics platform.</li>
+</ul>
+<hr />
+<p><a href="exercise-3-cortex-analyst.html">← Exercise 3</a> | <a href="exercise-5-governance.html">Exercise 5 →</a></p>
+    </div>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('pre').forEach(function(block) {
+            var btn = document.createElement('button');
+            btn.className = 'copy-btn';
+            btn.textContent = 'Copy';
+            btn.addEventListener('click', function() {
+                var code = block.querySelector('code') || block;
+                navigator.clipboard.writeText(code.textContent).then(function() {
+                    btn.textContent = 'Copied!';
+                    setTimeout(function() { btn.textContent = 'Copy'; }, 2000);
+                });
+            });
+            block.style.position = 'relative';
+            block.appendChild(btn);
+        });
+    });
+</script>
+</body>
+</html>

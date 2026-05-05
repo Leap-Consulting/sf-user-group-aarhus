@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cortex Code Lab — LEAP Denmark</title>
+    <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.6;
+        color: #1a1a2e;
+        background: #f8f9fa;
+    }
+    .nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 240px;
+        height: 100vh;
+        background: #1a1a2e;
+        padding: 20px 0;
+        overflow-y: auto;
+        z-index: 100;
+    }
+    .nav-logo {
+        color: #29B5E8;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 0 16px 16px;
+        border-bottom: 1px solid #2a2a4e;
+        margin-bottom: 12px;
+    }
+    .nav a {
+        display: block;
+        color: #a0a0c0;
+        text-decoration: none;
+        padding: 8px 16px;
+        font-size: 13px;
+        transition: all 0.2s;
+    }
+    .nav a:hover { color: #fff; background: #2a2a4e; }
+    .nav a.active { color: #29B5E8; background: #2a2a4e; border-left: 3px solid #29B5E8; }
+    .container {
+        margin-left: 240px;
+        max-width: 860px;
+        padding: 40px 48px;
+    }
+    h1 { font-size: 28px; margin: 24px 0 16px; color: #1a1a2e; border-bottom: 2px solid #29B5E8; padding-bottom: 8px; }
+    h2 { font-size: 22px; margin: 28px 0 12px; color: #1a1a2e; }
+    h3 { font-size: 18px; margin: 20px 0 8px; color: #333; }
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 8px 24px; }
+    li { margin: 4px 0; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+    th, td { border: 1px solid #ddd; padding: 10px 14px; text-align: left; font-size: 14px; }
+    th { background: #1a1a2e; color: #fff; }
+    tr:nth-child(even) { background: #f0f4f8; }
+    code { background: #e8edf2; padding: 2px 6px; border-radius: 3px; font-size: 13px; }
+    pre {
+        background: #1a1a2e;
+        color: #e0e0e0;
+        padding: 16px 20px;
+        border-radius: 6px;
+        overflow-x: auto;
+        margin: 12px 0;
+        position: relative;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+    .copy-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: #29B5E8;
+        color: #fff;
+        border: none;
+        padding: 4px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+    }
+    .copy-btn:hover { background: #1a9fd4; }
+    blockquote {
+        border-left: 4px solid #29B5E8;
+        padding: 8px 16px;
+        margin: 12px 0;
+        background: #f0f7fc;
+        color: #333;
+    }
+    strong { font-weight: 600; }
+    a { color: #29B5E8; }
+    a:hover { color: #1a9fd4; }
+    @media (max-width: 900px) {
+        .nav { width: 100%; height: auto; position: relative; }
+        .container { margin-left: 0; padding: 20px; }
+    }
+</style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-logo">Cortex Code Lab<br>LEAP Denmark</div>
+        <a href="README.html">Lab Guide</a>
+        <a href="exercise-1-getting-started.html">Ex 1: Getting Started</a>
+        <a href="exercise-2-semantic-views.html">Ex 2: Semantic Views</a>
+        <a href="exercise-3-cortex-agents.html" class="active">Ex 3: Cortex Agents</a>
+        <a href="exercise-4-dynamic-tables-streamlit.html">Ex 4: DT & Streamlit</a>
+        <a href="../presenter-guide.html">Presenter Guide</a>
+    </nav>
+    <div class="container">
+<h1 id="exercise-3-cortex-agents-for-regulatory-intelligence">Exercise 3: Cortex Agents for Regulatory Intelligence</h1>
+<blockquote>
+<p><strong>Prerequisites:</strong> You must have completed Exercise 2 (Semantic Views). The semantic view <code>NORDKREDIT_DEMO.ANALYTICS.SV_BANKING_ANALYTICS</code> must exist before starting this exercise.</p>
+</blockquote>
+<h2 id="overview">Overview</h2>
+<p>NordKredit Bank's Head of Compliance has a recurring pain point: manual regulatory reporting takes <strong>3 weeks per quarter</strong>. Compliance officers spend days gathering data across systems, cross-referencing risk metrics, and assembling board reports — all while Finanstilsynet (Danish FSA) deadlines loom.</p>
+<p>In this exercise, you will create a <strong>Cortex Agent</strong> that connects to the semantic view you built in Exercise 2. The agent combines your structured banking data with AI reasoning to answer complex compliance and analytics questions in natural language — turning weeks of manual work into minutes.</p>
+<h3 id="what-is-a-cortex-agent">What is a Cortex Agent?</h3>
+<p>A Cortex Agent is an AI-powered assistant that can:</p>
+<ul>
+<li><strong>Query structured data</strong> through semantic views (your banking data from Exercise 2)</li>
+<li><strong>Apply multi-step reasoning</strong> to break complex questions into sub-queries</li>
+<li><strong>Understand domain context</strong> — in this case, Danish and EU financial regulation (DORA, MiFID II, PSD2, GDPR)</li>
+<li><strong>Format professional output</strong> suitable for board reports, regulatory filings, and executive summaries</li>
+</ul>
+<p>Think of it as giving your compliance team a senior analyst who has instant access to all of NordKredit's data and never sleeps.</p>
+<hr />
+<h2 id="task-1-create-the-cortex-agent">Task 1: Create the Cortex Agent</h2>
+<p>In this task, you will create a Cortex Agent configured for NordKredit Bank's compliance and analytics team.</p>
+<h3 id="instructions">Instructions</h3>
+<p>Copy and paste the following prompt into Cortex Code:</p>
+<pre><code>Using the $cortex-agent skill, create a Cortex Agent for NordKredit Bank's compliance and analytics team.
+
+Configuration:
+- Name: NORDKREDIT_COMPLIANCE_AGENT
+- System prompt: &quot;You are a regulatory intelligence analyst for NordKredit Bank, a Danish financial institution regulated by Finanstilsynet (Danish FSA). You help compliance officers, risk managers, and business analysts answer questions about banking operations, customer portfolios, loan risk, and regulatory compliance. You have access to NordKredit's banking data through a semantic view. When answering questions, always consider Danish and EU regulatory context including GDPR, EU DORA, PSD2, and MiFID II. Format monetary values in DKK. Present data in clear tables when appropriate.&quot;
+- Connect the semantic view NORDKREDIT_DEMO.ANALYTICS.SV_BANKING_ANALYTICS as a data source
+- Model: Use the default model
+</code></pre>
+<h3 id="what-to-observe">What to observe</h3>
+<ul>
+<li>Cortex Code uses the <code>$cortex-agent</code> skill to handle the full creation workflow</li>
+<li>The agent is linked to the semantic view from Exercise 2 — this is how it accesses NordKredit's banking data</li>
+<li>The system prompt encodes domain knowledge about Danish financial regulation, ensuring contextually relevant answers</li>
+</ul>
+<hr />
+<h2 id="task-2-test-with-complex-analytical-questions">Task 2: Test with Complex Analytical Questions</h2>
+<p>Now that the agent exists, let's test it with the kind of questions that currently take NordKredit's compliance team hours or days to answer.</p>
+<h3 id="2a-loan-portfolio-risk-summary">2a: Loan Portfolio Risk Summary</h3>
+<p>Copy and paste the following prompt:</p>
+<pre><code>Ask the NORDKREDIT_COMPLIANCE_AGENT: &quot;Generate a risk summary for our loan portfolio. Include NPL ratios by loan type, the total exposure in DKK, and flag any concentrations that might concern Finanstilsynet.&quot;
+</code></pre>
+<p><strong>What to observe:</strong> The agent breaks a complex request into multiple data queries, calculates NPL (Non-Performing Loan) ratios, and interprets the results through a regulatory lens — flagging concentration risks that a Danish FSA supervisor would care about.</p>
+<h3 id="2b-customer-segment-risk-analysis">2b: Customer Segment Risk Analysis</h3>
+<p>Copy and paste the following prompt:</p>
+<pre><code>Ask the agent: &quot;Which customer segments have the highest transaction volumes but the lowest average account balances? This could indicate overdraft risk.&quot;
+</code></pre>
+<p><strong>What to observe:</strong> The agent correlates two different metrics (transaction volume and account balance) across customer segments. This type of cross-referencing analysis is exactly what takes compliance teams days to perform manually.</p>
+<h3 id="2c-aml-reporting">2c: AML Reporting</h3>
+<p>Copy and paste the following prompt:</p>
+<pre><code>Ask the agent: &quot;Prepare a quarterly AML summary: how many alerts were raised, what percentage were resolved, and what are the most common alert types? Format this as a table suitable for a board report.&quot;
+</code></pre>
+<p><strong>What to observe:</strong> The agent produces board-ready formatted output. Notice how the system prompt's instruction to "present data in clear tables" ensures professional formatting without additional prompting.</p>
+<hr />
+<h2 id="task-3-agent-assisted-regulatory-reporting">Task 3: Agent-Assisted Regulatory Reporting</h2>
+<p>This is the capstone task. You will ask the agent to produce a full executive summary — the type of document that currently takes NordKredit's compliance team 3-5 days to draft.</p>
+<h3 id="instructions_1">Instructions</h3>
+<p>Copy and paste the following prompt:</p>
+<pre><code>Ask the NORDKREDIT_COMPLIANCE_AGENT: &quot;Draft an executive summary for the Q2 2026 board report on our digital banking operations. Include:
+1. Customer growth by segment
+2. Deposit and loan portfolio overview (in DKK)
+3. Key risk indicators (NPL ratio, AML alert trends)
+4. Regulatory compliance status (DORA readiness, MiFID II reporting)
+5. Recommendations for the next quarter
+
+Format this as a professional executive summary that could be presented to the board of directors.&quot;
+</code></pre>
+<h3 id="what-to-observe_1">What to observe</h3>
+<ul>
+<li>The agent queries multiple dimensions of data (customers, deposits, loans, risk, AML) and synthesises them into a single narrative</li>
+<li>Monetary values are formatted in DKK as specified in the system prompt</li>
+<li>The output includes regulatory context specific to Denmark and the EU</li>
+<li>Recommendations are grounded in the actual data, not generic boilerplate</li>
+</ul>
+<h3 id="discussion-points">Discussion points</h3>
+<ul>
+<li>How long would this report take to produce manually at your clients' organisations?</li>
+<li>What would the compliance team do with the extra time?</li>
+<li>How does the agent's domain-aware system prompt reduce hallucination risk compared to a generic AI assistant?</li>
+</ul>
+<hr />
+<h2 id="what-you-built">What You Built</h2>
+<p>In this exercise, you turned NordKredit Bank's semantic view into an AI-powered regulatory intelligence tool. Here is the impact:</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Before (Manual)</th>
+<th>After (Cortex Agent)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quarterly regulatory data gathering</td>
+<td>2 weeks</td>
+<td>Seconds</td>
+</tr>
+<tr>
+<td>Board report draft</td>
+<td>3-5 days</td>
+<td>Minutes</td>
+</tr>
+<tr>
+<td>Ad-hoc compliance queries</td>
+<td>Hours (requires IT)</td>
+<td>Real-time self-service</td>
+</tr>
+<tr>
+<td>Cross-referencing risk data</td>
+<td>1-2 days</td>
+<td>Automatic</td>
+</tr>
+</tbody>
+</table>
+<p>The Head of Compliance no longer needs to coordinate across teams and wait for IT to run queries. Compliance officers can ask questions in natural language and get regulatory-context-aware answers grounded in NordKredit's actual data — directly from Cortex Code.</p>
+<hr />
+<h2 id="key-takeaways">Key Takeaways</h2>
+<ol>
+<li><strong>Cortex Agents combine data + reasoning.</strong> The semantic view provides structured access to data; the agent adds multi-step analytical reasoning on top.</li>
+<li><strong>Domain-specific system prompts matter.</strong> By encoding Danish regulatory context (Finanstilsynet, DORA, MiFID II), the agent produces answers that are immediately useful to compliance professionals.</li>
+<li><strong>The value chain is cumulative.</strong> Exercise 1 (data) feeds Exercise 2 (semantic view), which feeds Exercise 3 (agent). Each layer adds capability without replacing the previous one.</li>
+<li><strong>Self-service analytics reduces bottlenecks.</strong> Business users no longer depend on IT or data teams for ad-hoc queries — they get answers in real time.</li>
+</ol>
+    </div>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('pre').forEach(function(block) {
+            var btn = document.createElement('button');
+            btn.className = 'copy-btn';
+            btn.textContent = 'Copy';
+            btn.addEventListener('click', function() {
+                var code = block.querySelector('code') || block;
+                navigator.clipboard.writeText(code.textContent).then(function() {
+                    btn.textContent = 'Copied!';
+                    setTimeout(function() { btn.textContent = 'Copy'; }, 2000);
+                });
+            });
+            block.style.position = 'relative';
+            block.appendChild(btn);
+        });
+    });
+</script>
+</body>
+</html>

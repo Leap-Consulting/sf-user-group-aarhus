@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cortex Code Lab — LEAP Denmark</title>
+    <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.6;
+        color: #1a1a2e;
+        background: #f8f9fa;
+    }
+    .nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 240px;
+        height: 100vh;
+        background: #1a1a2e;
+        padding: 20px 0;
+        overflow-y: auto;
+        z-index: 100;
+    }
+    .nav-logo {
+        color: #29B5E8;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 0 16px 16px;
+        border-bottom: 1px solid #2a2a4e;
+        margin-bottom: 12px;
+    }
+    .nav a {
+        display: block;
+        color: #a0a0c0;
+        text-decoration: none;
+        padding: 8px 16px;
+        font-size: 13px;
+        transition: all 0.2s;
+    }
+    .nav a:hover { color: #fff; background: #2a2a4e; }
+    .nav a.active { color: #29B5E8; background: #2a2a4e; border-left: 3px solid #29B5E8; }
+    .container {
+        margin-left: 240px;
+        max-width: 860px;
+        padding: 40px 48px;
+    }
+    h1 { font-size: 28px; margin: 24px 0 16px; color: #1a1a2e; border-bottom: 2px solid #29B5E8; padding-bottom: 8px; }
+    h2 { font-size: 22px; margin: 28px 0 12px; color: #1a1a2e; }
+    h3 { font-size: 18px; margin: 20px 0 8px; color: #333; }
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 8px 24px; }
+    li { margin: 4px 0; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+    th, td { border: 1px solid #ddd; padding: 10px 14px; text-align: left; font-size: 14px; }
+    th { background: #1a1a2e; color: #fff; }
+    tr:nth-child(even) { background: #f0f4f8; }
+    code { background: #e8edf2; padding: 2px 6px; border-radius: 3px; font-size: 13px; }
+    pre {
+        background: #1a1a2e;
+        color: #e0e0e0;
+        padding: 16px 20px;
+        border-radius: 6px;
+        overflow-x: auto;
+        margin: 12px 0;
+        position: relative;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+    .copy-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: #29B5E8;
+        color: #fff;
+        border: none;
+        padding: 4px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+    }
+    .copy-btn:hover { background: #1a9fd4; }
+    blockquote {
+        border-left: 4px solid #29B5E8;
+        padding: 8px 16px;
+        margin: 12px 0;
+        background: #f0f7fc;
+        color: #333;
+    }
+    strong { font-weight: 600; }
+    a { color: #29B5E8; }
+    a:hover { color: #1a9fd4; }
+    @media (max-width: 900px) {
+        .nav { width: 100%; height: auto; position: relative; }
+        .container { margin-left: 0; padding: 20px; }
+    }
+</style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-logo">Cortex Code Lab<br>LEAP Denmark</div>
+        <a href="README.html" class="active">Lab Guide</a>
+        <a href="exercise-1-getting-started.html">Ex 1: Getting Started</a>
+        <a href="exercise-2-semantic-views.html">Ex 2: Semantic Views</a>
+        <a href="exercise-3-cortex-agents.html">Ex 3: Cortex Agents</a>
+        <a href="exercise-4-dynamic-tables-streamlit.html">Ex 4: DT & Streamlit</a>
+        <a href="../presenter-guide.html">Presenter Guide</a>
+    </nav>
+    <div class="container">
+<h1 id="cortex-code-hands-on-lab-financial-services">Cortex Code Hands-On Lab — Financial Services</h1>
+<h2 id="overview">Overview</h2>
+<p>Welcome to the Cortex Code hands-on lab for LEAP Denmark. In this session, you'll experience how Cortex Code — Snowflake's AI coding agent — can accelerate data platform delivery for financial services customers.</p>
+<p>You'll work through a realistic scenario for <strong>NordKredit Bank</strong>, a fictional Danish bank struggling with legacy analytics infrastructure. Using only natural-language prompts, you'll build semantic views, AI agents, real-time data pipelines, and interactive dashboards — all inside Snowflake.</p>
+<p><strong>Duration:</strong> ~2 hours | <strong>Exercises:</strong> 4 | <strong>Platform:</strong> Cortex Code in Snowsight (browser)</p>
+<hr />
+<h2 id="your-customer">Your Customer</h2>
+<table>
+<thead>
+<tr>
+<th>Detail</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Company</td>
+<td>NordKredit Bank A/S</td>
+</tr>
+<tr>
+<td>Industry</td>
+<td>Retail Banking, Wealth Management, Digital Banking</td>
+</tr>
+<tr>
+<td>Headquarters</td>
+<td>Copenhagen, Denmark</td>
+</tr>
+<tr>
+<td>Revenue</td>
+<td>DKK 4.2 billion</td>
+</tr>
+<tr>
+<td>Employees</td>
+<td>~2,800</td>
+</tr>
+<tr>
+<td>Locations</td>
+<td>Copenhagen, Aarhus, Odense, Aalborg</td>
+</tr>
+<tr>
+<td>Key Challenge</td>
+<td>Legacy Oracle DW, manual ETL, no self-service analytics</td>
+</tr>
+<tr>
+<td>Regulatory Context</td>
+<td>GDPR, EU DORA, PSD2, MiFID II, Danish FSA (Finanstilsynet)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="what-youll-build-today">What You'll Build Today</h2>
+<ol>
+<li><strong>Demo Database</strong> — Generate a complete banking dataset with Danish-localized data (customers, accounts, transactions, loans, AML alerts)</li>
+<li><strong>Semantic View</strong> — Enable business users to query banking data in plain language via Cortex Analyst</li>
+<li><strong>Cortex Agent</strong> — Create an AI-powered compliance assistant that drafts regulatory reports in minutes</li>
+<li><strong>Real-Time Pipelines &amp; Dashboard</strong> — Build Dynamic Table pipelines and a Streamlit branch performance dashboard</li>
+</ol>
+<hr />
+<h2 id="lab-structure">Lab Structure</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Exercise</th>
+<th>Topic</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="exercise-1-getting-started.html">Getting Started</a></td>
+<td>Environment setup &amp; data generation</td>
+<td>~30 min</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="exercise-2-semantic-views.html">Semantic Views</a></td>
+<td>Self-service analytics with Cortex Analyst</td>
+<td>~25 min</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="exercise-3-cortex-agents.html">Cortex Agents</a></td>
+<td>AI-assisted regulatory reporting</td>
+<td>~25 min</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="exercise-4-dynamic-tables-streamlit.html">Dynamic Tables &amp; Streamlit</a></td>
+<td>Real-time pipelines &amp; dashboards</td>
+<td>~30 min</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="getting-started">Getting Started</h2>
+<h3 id="step-1-access-the-lab-environment">Step 1: Access the Lab Environment</h3>
+<ol>
+<li>Open your browser and navigate to the lab Snowflake account URL (provided by your session organizer)</li>
+<li>Log in with your assigned credentials</li>
+<li>You should see the Snowsight interface</li>
+</ol>
+<h3 id="step-2-open-cortex-code">Step 2: Open Cortex Code</h3>
+<ol>
+<li>Look for the Cortex Code icon in the Snowsight sidebar (left panel)</li>
+<li>Click it to open the Cortex Code chat interface</li>
+<li>Verify it's working by typing: <code>What databases do I have access to?</code></li>
+</ol>
+<h3 id="step-3-upload-lab-files">Step 3: Upload Lab Files</h3>
+<ol>
+<li>In Snowsight, open the <strong>Projects</strong> panel (folder icon in the sidebar)</li>
+<li>Create a new project or use an existing one</li>
+<li>Upload this entire lab directory — especially the <code>assets/</code> folder containing <code>customer-brief.md</code> and <code>discovery-notes.md</code></li>
+<li>Cortex Code will read these files as context for generating solutions</li>
+</ol>
+<h3 id="step-4-begin-exercise-1">Step 4: Begin Exercise 1</h3>
+<p>Open <a href="exercise-1-getting-started.html">Exercise 1: Getting Started</a> and follow the instructions.</p>
+<hr />
+<h2 id="assets-included">Assets Included</h2>
+<pre><code>cortex-code-enablement-leap-DK/
+├── README.md                          ← You are here
+├── presenter-guide.md                 ← Guide for presenters
+├── presenter-guide.html               ← HTML version (open in browser)
+├── assets/
+│   ├── customer-brief.md              ← NordKredit Bank company profile
+│   └── discovery-notes.md             ← Stakeholder meeting notes
+├── exercises/
+│   ├── exercise-1-getting-started.md  ← Environment setup &amp; data generation
+│   ├── exercise-2-semantic-views.md   ← Self-service analytics
+│   ├── exercise-3-cortex-agents.md    ← AI-assisted regulatory reporting
+│   └── exercise-4-dynamic-tables-streamlit.md ← Pipelines &amp; dashboards
+├── html/                              ← Pre-rendered HTML versions
+│   ├── README.html
+│   ├── exercise-1-getting-started.html
+│   ├── exercise-2-semantic-views.html
+│   ├── exercise-3-cortex-agents.html
+│   └── exercise-4-dynamic-tables-streamlit.html
+└── Cortex_Code_Enablement_LEAP_DK.pptx ← Presentation deck
+</code></pre>
+<hr />
+<h2 id="how-this-lab-works">How This Lab Works</h2>
+<p>Every exercise uses <strong>copy-paste prompts</strong>. You don't need to write any code — you paste a natural-language prompt into Cortex Code, and it generates SQL, pipelines, dashboards, and reports for you.</p>
+<p>The prompts reference the files in <code>assets/</code> — the <strong>customer brief</strong> and <strong>discovery notes</strong> — which give Cortex Code the context it needs to generate solutions specific to NordKredit Bank's scenario.</p>
+<hr />
+<h2 id="key-concepts">Key Concepts</h2>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cortex Code</strong></td>
+<td>Snowflake's AI coding agent. Understands your data catalog, generates and executes SQL, builds pipelines and dashboards.</td>
+</tr>
+<tr>
+<td><strong>Semantic View</strong></td>
+<td>A business-friendly layer over your data. Defines dimensions, measures, and synonyms so users can query in plain language via Cortex Analyst.</td>
+</tr>
+<tr>
+<td><strong>Cortex Agent</strong></td>
+<td>An AI agent that combines semantic views with domain-specific instructions to answer complex questions and generate reports.</td>
+</tr>
+<tr>
+<td><strong>Dynamic Tables</strong></td>
+<td>Declarative SQL pipelines. You write a SELECT statement and Snowflake keeps the results fresh automatically. No scheduler, no ETL code.</td>
+</tr>
+<tr>
+<td><strong>Streamlit in Snowflake</strong></td>
+<td>Build interactive Python dashboards deployed directly inside Snowflake. No external servers needed.</td>
+</tr>
+<tr>
+<td><strong>Skills</strong></td>
+<td>Pre-built expert playbooks that extend Cortex Code with domain-specific knowledge. 26 bundled skills + partners can create their own.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="regulatory-context">Regulatory Context</h2>
+<table>
+<thead>
+<tr>
+<th>Regulation</th>
+<th>Relevance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GDPR</td>
+<td>Personal data protection — PII classification &amp; masking</td>
+</tr>
+<tr>
+<td>EU DORA</td>
+<td>Digital Operational Resilience Act — ICT risk management for financial entities</td>
+</tr>
+<tr>
+<td>PSD2</td>
+<td>Payment Services Directive 2 — open banking &amp; transaction security</td>
+</tr>
+<tr>
+<td>MiFID II</td>
+<td>Markets in Financial Instruments Directive — investment services reporting</td>
+</tr>
+<tr>
+<td>Danish FSA (Finanstilsynet)</td>
+<td>National financial supervisory authority</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="after-the-session">After the Session</h2>
+<ul>
+<li><strong>Reuse with real customers:</strong> Replace <code>customer-brief.md</code> with your actual client's context and re-run the prompts</li>
+<li><strong>Explore more skills:</strong> Cortex Code has 26 bundled skills covering AI/ML, data engineering, governance, and more — type <code>$skill-name</code> to invoke any skill</li>
+<li><strong>Create custom skills:</strong> Build your own proprietary skills encoding LEAP's methodologies and domain expertise</li>
+<li><strong>Schedule a deeper workshop:</strong> Go deeper on any specific topic (governance, machine learning, cost optimization) with your team</li>
+</ul>
+    </div>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('pre').forEach(function(block) {
+            var btn = document.createElement('button');
+            btn.className = 'copy-btn';
+            btn.textContent = 'Copy';
+            btn.addEventListener('click', function() {
+                var code = block.querySelector('code') || block;
+                navigator.clipboard.writeText(code.textContent).then(function() {
+                    btn.textContent = 'Copied!';
+                    setTimeout(function() { btn.textContent = 'Copy'; }, 2000);
+                });
+            });
+            block.style.position = 'relative';
+            block.appendChild(btn);
+        });
+    });
+</script>
+</body>
+</html>

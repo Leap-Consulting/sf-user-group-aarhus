@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cortex Code Lab — LEAP Denmark</title>
+    <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.6;
+        color: #1a1a2e;
+        background: #f8f9fa;
+    }
+    .nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 240px;
+        height: 100vh;
+        background: #1a1a2e;
+        padding: 20px 0;
+        overflow-y: auto;
+        z-index: 100;
+    }
+    .nav-logo {
+        color: #29B5E8;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 0 16px 16px;
+        border-bottom: 1px solid #2a2a4e;
+        margin-bottom: 12px;
+    }
+    .nav a {
+        display: block;
+        color: #a0a0c0;
+        text-decoration: none;
+        padding: 8px 16px;
+        font-size: 13px;
+        transition: all 0.2s;
+    }
+    .nav a:hover { color: #fff; background: #2a2a4e; }
+    .nav a.active { color: #29B5E8; background: #2a2a4e; border-left: 3px solid #29B5E8; }
+    .container {
+        margin-left: 240px;
+        max-width: 860px;
+        padding: 40px 48px;
+    }
+    h1 { font-size: 28px; margin: 24px 0 16px; color: #1a1a2e; border-bottom: 2px solid #29B5E8; padding-bottom: 8px; }
+    h2 { font-size: 22px; margin: 28px 0 12px; color: #1a1a2e; }
+    h3 { font-size: 18px; margin: 20px 0 8px; color: #333; }
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 8px 24px; }
+    li { margin: 4px 0; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+    th, td { border: 1px solid #ddd; padding: 10px 14px; text-align: left; font-size: 14px; }
+    th { background: #1a1a2e; color: #fff; }
+    tr:nth-child(even) { background: #f0f4f8; }
+    code { background: #e8edf2; padding: 2px 6px; border-radius: 3px; font-size: 13px; }
+    pre {
+        background: #1a1a2e;
+        color: #e0e0e0;
+        padding: 16px 20px;
+        border-radius: 6px;
+        overflow-x: auto;
+        margin: 12px 0;
+        position: relative;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+    .copy-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: #29B5E8;
+        color: #fff;
+        border: none;
+        padding: 4px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+    }
+    .copy-btn:hover { background: #1a9fd4; }
+    blockquote {
+        border-left: 4px solid #29B5E8;
+        padding: 8px 16px;
+        margin: 12px 0;
+        background: #f0f7fc;
+        color: #333;
+    }
+    strong { font-weight: 600; }
+    a { color: #29B5E8; }
+    a:hover { color: #1a9fd4; }
+    @media (max-width: 900px) {
+        .nav { width: 100%; height: auto; position: relative; }
+        .container { margin-left: 0; padding: 20px; }
+    }
+</style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-logo">Cortex Code Lab<br>LEAP Denmark</div>
+        <a href="README.html">Lab Guide</a>
+        <a href="exercise-1-getting-started.html">Ex 1: Getting Started</a>
+        <a href="exercise-2-semantic-views.html" class="active">Ex 2: Semantic Views</a>
+        <a href="exercise-3-cortex-agents.html">Ex 3: Cortex Agents</a>
+        <a href="exercise-4-dynamic-tables-streamlit.html">Ex 4: DT & Streamlit</a>
+        <a href="../presenter-guide.html">Presenter Guide</a>
+    </nav>
+    <div class="container">
+<h1 id="exercise-2-self-service-analytics-with-semantic-views">Exercise 2: Self-Service Analytics with Semantic Views</h1>
+<blockquote>
+<p><strong>Scenario:</strong> NordKredit Bank's Head of Data has a recurring problem — business users in Risk, Finance, and Retail Banking submit ad-hoc data requests that take the SQL team days to fulfil. By the time the answer arrives, the meeting is over and the decision has been made on gut feeling. In this exercise you will eliminate that bottleneck by building a Semantic View that lets anyone ask questions in plain Danish or English and get answers in seconds.</p>
+</blockquote>
+<hr />
+<h2 id="background-what-is-a-semantic-view">Background: What Is a Semantic View?</h2>
+<p>A <strong>Semantic View</strong> is a metadata layer you create on top of your Snowflake tables. It tells Cortex Analyst:</p>
+<ul>
+<li>Which columns are <strong>dimensions</strong> (things you group or filter by) and which are <strong>measures</strong> (things you count or sum).</li>
+<li>What each column <strong>means</strong> in business terms — so the AI generates correct SQL even when column names are cryptic.</li>
+<li><strong>Synonyms</strong> — alternative words users might type. This is critical for NordKredit because analysts may ask questions in Danish ("Hvad er vores indlån i København?") or use internal jargon.</li>
+</ul>
+<p>Once a Semantic View exists, any authorised user can query it through Cortex Analyst without writing a single line of SQL.</p>
+<hr />
+<h2 id="task-1-create-the-semantic-view">Task 1: Create the Semantic View</h2>
+<h3 id="why-this-matters-for-nordkredit">Why This Matters for NordKredit</h3>
+<p>NordKredit's <code>NORDKREDIT_DEMO.RAW</code> schema contains transactional and customer data, but the column names and table relationships are not self-documenting. A Semantic View bridges the gap between raw data and business language. After this task, Cortex Analyst will understand what "NPL ratio" means, how to calculate total deposits, and that "realkreditlån" is the Danish word for mortgage.</p>
+<h3 id="instructions">Instructions</h3>
+<p>Copy the prompt below into Cortex Code and run it:</p>
+<pre><code>Using the $semantic-view skill, create a semantic view called NORDKREDIT_DEMO.ANALYTICS.SV_BANKING_ANALYTICS over the tables in NORDKREDIT_DEMO.RAW.
+
+Include these dimensions:
+- Customer segment (Retail, Premium, Private Banking)
+- City (Copenhagen, Aarhus, Odense, Aalborg)
+- Account type (Savings, Checking, Mortgage, Investment)
+- Transaction type (Deposit, Withdrawal, Transfer, Bill Payment, Card Purchase)
+- Loan status (Current, NPL, Paid Off)
+- Time dimensions (month, quarter, year)
+
+Include these measures:
+- Total deposits (sum of deposit transactions)
+- Total withdrawals (sum of withdrawal transactions)
+- Average account balance
+- Number of active customers
+- NPL ratio (non-performing loans / total loans)
+- Total loan outstanding balance
+- Transaction count
+- Average transaction amount
+
+Add synonyms for Danish banking terminology:
+- &quot;privatkunde&quot; = Retail segment
+- &quot;premium kunde&quot; = Premium segment
+- &quot;private banking&quot; = Private Banking segment
+- &quot;indlån&quot; = deposits
+- &quot;udlån&quot; = loans
+- &quot;overtræk&quot; = overdraft
+- &quot;realkreditlån&quot; = mortgage
+
+Add descriptions to help Cortex Analyst understand each metric's business meaning.
+</code></pre>
+<h3 id="expected-outcome">Expected Outcome</h3>
+<p>Cortex Code will:</p>
+<ol>
+<li>Inspect the tables in <code>NORDKREDIT_DEMO.RAW</code> to discover columns and data types.</li>
+<li>Generate a <code>CREATE SEMANTIC VIEW</code> DDL that maps raw columns to business-friendly dimensions, measures, synonyms, and descriptions.</li>
+<li>Execute the DDL to create <code>NORDKREDIT_DEMO.ANALYTICS.SV_BANKING_ANALYTICS</code>.</li>
+</ol>
+<p>You should see a confirmation that the semantic view was created. You can verify it exists by running:</p>
+<pre><code class="language-sql">SHOW SEMANTIC VIEWS IN SCHEMA NORDKREDIT_DEMO.ANALYTICS;
+</code></pre>
+<hr />
+<h2 id="task-2-test-with-natural-language-queries">Task 2: Test with Natural Language Queries</h2>
+<h3 id="why-this-matters">Why This Matters</h3>
+<p>The whole point of a Semantic View is to let business users ask questions in their own words. In this task you will simulate four progressively complex questions — the kind that NordKredit's Risk team, Finance team, and branch managers ask every week.</p>
+<h3 id="instructions_1">Instructions</h3>
+<p>Run each prompt below one at a time. After each answer, review the generated SQL and the result to confirm it makes sense.</p>
+<p><strong>Query 1 — Simple aggregation (segment breakdown):</strong></p>
+<pre><code>Using Cortex Analyst, ask the semantic view NORDKREDIT_DEMO.ANALYTICS.SV_BANKING_ANALYTICS: &quot;How many active customers does NordKredit have in each segment?&quot;
+</code></pre>
+<p><strong>Query 2 — Ranked results with a filter (top cities by deposits):</strong></p>
+<pre><code>Ask the semantic view: &quot;What is the total deposit balance by city? Show me the top 3 cities.&quot;
+</code></pre>
+<p><strong>Query 3 — Ratio comparison across loan types (risk analysis):</strong></p>
+<pre><code>Ask the semantic view: &quot;What is the NPL ratio for mortgage loans compared to personal loans?&quot;
+</code></pre>
+<p><strong>Query 4 — Period-over-period comparison (trend analysis):</strong></p>
+<pre><code>Ask the semantic view: &quot;Compare total transaction volume this quarter versus last quarter, broken down by transaction type.&quot;
+</code></pre>
+<h3 id="expected-outcome_1">Expected Outcome</h3>
+<p>For each query, Cortex Analyst will:</p>
+<ol>
+<li>Interpret the natural-language question against the Semantic View metadata.</li>
+<li>Generate and execute the corresponding SQL.</li>
+<li>Return a result set that directly answers the question.</li>
+</ol>
+<p>Pay attention to whether:</p>
+<ul>
+<li>The correct measures and dimensions are used.</li>
+<li>Filters (e.g., top 3, mortgage vs. personal) are applied accurately.</li>
+<li>Time logic (this quarter vs. last quarter) is handled correctly.</li>
+</ul>
+<p>If something looks wrong, that is expected — it leads directly into Task 3.</p>
+<hr />
+<h2 id="task-3-iterate-and-improve-the-semantic-view">Task 3: Iterate and Improve the Semantic View</h2>
+<h3 id="why-this-matters_1">Why This Matters</h3>
+<p>A Semantic View is not a one-and-done artefact. As you test queries, you will discover gaps — missing synonyms, ambiguous metric definitions, or measures that the model cannot resolve. Iterating on the Semantic View is how you move from "mostly works" to "production-ready self-service analytics."</p>
+<h3 id="instructions_2">Instructions</h3>
+<p>Copy the prompt below into Cortex Code:</p>
+<pre><code>Review the semantic view NORDKREDIT_DEMO.ANALYTICS.SV_BANKING_ANALYTICS. Are there any missing synonyms or metrics that would help business users ask questions about customer profitability, loan risk, or transaction trends? Suggest improvements and apply them.
+</code></pre>
+<h3 id="expected-outcome_2">Expected Outcome</h3>
+<p>Cortex Code will:</p>
+<ol>
+<li>Read the current Semantic View definition.</li>
+<li>Identify gaps — for example:
+   - Missing synonyms (e.g., "kundesegment" for customer segment, "betalinger" for payments).
+   - Missing measures (e.g., average revenue per customer, loan-to-deposit ratio).
+   - Ambiguous descriptions that could cause incorrect SQL generation.</li>
+<li>Propose specific additions or changes.</li>
+<li>Apply the improvements with an <code>ALTER SEMANTIC VIEW</code> or a recreate.</li>
+</ol>
+<p>Review the suggestions carefully. If you disagree with any, tell Cortex Code to skip them — the goal is a Semantic View that reflects how NordKredit's teams actually talk about their data.</p>
+<hr />
+<h2 id="what-you-built">What You Built</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Before</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Who can query data</strong></td>
+<td>Only the SQL team</td>
+<td>Any business user with Snowflake access</td>
+</tr>
+<tr>
+<td><strong>Time to answer</strong></td>
+<td>Days (submit ticket, wait in queue)</td>
+<td>Seconds (ask in plain language)</td>
+</tr>
+<tr>
+<td><strong>Language support</strong></td>
+<td>SQL only</td>
+<td>Danish and English natural language</td>
+</tr>
+<tr>
+<td><strong>Risk of misinterpretation</strong></td>
+<td>High (ad-hoc SQL without context)</td>
+<td>Low (measures and logic defined centrally in the Semantic View)</td>
+</tr>
+<tr>
+<td><strong>Iteration speed</strong></td>
+<td>Slow (rewrite SQL each time)</td>
+<td>Fast (refine the Semantic View once, all queries improve)</td>
+</tr>
+</tbody>
+</table>
+<p>NordKredit's Head of Data can now point business users to Cortex Analyst and say: <em>"Just ask your question."</em> The SQL team is freed up for engineering work instead of fielding repetitive ad-hoc requests.</p>
+<hr />
+<p><strong>Next:</strong> <a href="exercise-3-cortex-agent.html">Exercise 3 →</a> — Build a Cortex Agent that combines the Semantic View with unstructured documents (board reports, policy PDFs) for a unified conversational analytics experience.</p>
+    </div>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('pre').forEach(function(block) {
+            var btn = document.createElement('button');
+            btn.className = 'copy-btn';
+            btn.textContent = 'Copy';
+            btn.addEventListener('click', function() {
+                var code = block.querySelector('code') || block;
+                navigator.clipboard.writeText(code.textContent).then(function() {
+                    btn.textContent = 'Copied!';
+                    setTimeout(function() { btn.textContent = 'Copy'; }, 2000);
+                });
+            });
+            block.style.position = 'relative';
+            block.appendChild(btn);
+        });
+    });
+</script>
+</body>
+</html>
