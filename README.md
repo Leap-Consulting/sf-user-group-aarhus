@@ -1,8 +1,7 @@
 # Cortex Code Hands-On Lab — Financial Services
 
 ## Getting started:
-- Create your Snowflake free trial (with cortex code enabled) using this link: https://signup.snowflake.com/cortex-code?utm_source=docs&utm_medium=docs&utm_campaign=-us-en-all&utm_content=-admin-trial-account-current-limitations-for-trial-accounts
-
+- Create your Snowflake free trial (use this link for AI features - available this week only): signup.snowflake.com/?k=hol-snowflake-3769&t=7f18ad859d01ef95828e028cc125057e44b4d1be3bdcea6b114543dd2d6b0c19
 ## Overview
 
 Welcome to the Cortex Code hands-on lab for LEAP Denmark. In this session, you'll experience how Cortex Code — Snowflake's AI coding agent — can accelerate data platform delivery for financial services customers.
